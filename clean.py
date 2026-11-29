@@ -72,3 +72,12 @@ print(df.describe())
 # real order. It inflates revenue, so I drop these rows. 
 df = df[df["quantity_sold"] != 9999]
 print("Shape after dropping 9999 placeholders:", df.shape)
+
+print("---Exercise 7: Save---")
+df.to_csv("data/clean_sales.csv", index=False)
+
+check = pd.read_csv("data/clean_sales.csv")
+check.info() # order_date is text: a CSV file has no date type
+
+check = pd.read_csv("data/clean_sales.csv", parse_dates=["order_date"])
+check.info() 
