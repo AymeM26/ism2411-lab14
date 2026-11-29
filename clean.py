@@ -61,3 +61,14 @@ print("---Exercise 5: Check duplicates---")
 print("Duplicate rows:", df.duplicated().sum())
 df = df.drop_duplicates()
 print("Shape after drop_duplicates:", df.shape)
+
+print("---Exercise 6: Describe---")
+print(df.describe())
+
+# Suspicious statistic 1: negative revenue. Business explanation: these are
+# returns/refunds, real money that went back to customers, so I keep them. 
+# Suspicious statistic 2: quantity_sold max of 9,999 (and a mean far above
+# the median). Business explanation: a placeholder typed in by someone, not a 
+# real order. It inflates revenue, so I drop these rows. 
+df = df[df["quantity_sold"] != 9999]
+print("Shape after dropping 9999 placeholders:", df.shape)
