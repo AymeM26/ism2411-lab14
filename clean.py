@@ -38,3 +38,21 @@ df["unit_price"] = df["unit_price"].fillna(df["unit_price"].mean())
 qty_mean = df.loc[df["quantity_sold"] != 9999, "quantity_sold"].mean()
 df["quantity_sold"] = df["quantity_sold"].fillna(round(qty_mean))
 print(df[["unit_price", "quantity_sold"]].isnull().sum())
+
+print("---Exercise 4: Fix types---")
+# pandas guesses one data format from the first row. so dates typed another
+# way (03/14/2025) become NaT along with junk like "TBD".
+raw_dates = df["order_date"].copy()
+df["order_date"] = pd.to_datetime(raw_dates, errors="coerce")
+print("Dates that became NaT (first pass):", df["order_date"].isnull().sum())
+
+# Second pass: recover real dates typed as MM/DD/YYYY. Anything still NaT
+# (e.g., "TBD") is genuinely unusable, so it's left as NaT instead of invented. 
+retry = pd.to_datetime(raw_dates, format="%m/%d/%Y", errors="coerce")
+df["order_date"] = df["order_date"].fillna(retry)
+print("Dates still NaT after recovery:", df["order_date"].isnull().sum())
+
+df["unit_price"] = df["unit_price"].astype(float)
+df["quantity_sold"] = df["quantity_sold"].astype(int)
+df["revenue"] = (df["unit_price"] * df["quantity_sold"]).round(2)
+print(df.dtypes)
